@@ -6,25 +6,28 @@ from main import app, count_primes
 client = TestClient(app)
 
 
-def test_count_primes():
-    assert count_primes(10) == 4
-    assert count_primes(100) == 25
-    assert count_primes(1000) == 168
-    assert count_primes(0) == 0
-    assert count_primes(1) == 0
-    assert count_primes(2) == 1
+@pytest.mark.parametrize("limit,expected", [
+    (0, 0),
+    (1, 0),
+    (2, 1),
+    (10, 4),
+    (100, 25),
+    (1000, 168),
+    (1000000, 78498),
+])
+def test_count_primes(limit, expected):
+    assert count_primes(limit) == expected
 
 
-def test_primes_endpoint():
-    response = client.get("/primes?limit=10")
+@pytest.mark.parametrize("limit,expected", [
+    (10, 4),
+    (100, 25),
+    (1000, 168),
+])
+def test_primes_endpoint(limit, expected):
+    response = client.get(f"/primes?limit={limit}")
     assert response.status_code == 200
-    assert response.json() == {"count": 4}
-
-
-def test_primes_endpoint_hundred():
-    response = client.get("/primes?limit=100")
-    assert response.status_code == 200
-    assert response.json() == {"count": 25}
+    assert response.json() == {"count": expected}
 
 
 def test_primes_endpoint_invalid():

@@ -5,11 +5,13 @@ import re
 import sys
 import os
 import shutil
+import json
 from pathlib import Path
 
 BENCHMARK_LIMIT = 100000
 REQUESTS = 1000
 CONCURRENCY = 10
+RESULTS_FILE = Path(__file__).parent / "benchmark_results.json"
 
 GOPATH = Path(__file__).parent / "gin_server"
 PYPATH = Path(__file__).parent / "fastapi_server"
@@ -38,7 +40,15 @@ def find_ab():
     ab_path = shutil.which("ab")
     if ab_path:
         return ab_path
-    for candidate in ["C:\\Apache24\\bin\\ab.exe", "C:\\xampp\\apache\\bin\\ab.exe"]:
+    candidates = [
+        "C:\\Apache24\\bin\\ab.exe",
+        "C:\\Apache24\\bin\\httpd.exe",
+        "C:\\xampp\\apache\\bin\\ab.exe",
+        "C:\\xampp\\apache\\bin\\httpd.exe",
+        "C:\\Program Files\\Apache\\bin\\ab.exe",
+        "C:\\Program Files (x86)\\Apache\\bin\\ab.exe",
+    ]
+    for candidate in candidates:
         if Path(candidate).exists():
             return candidate
     return None
@@ -47,11 +57,13 @@ def find_ab():
 def run_ab(url, n, c):
     ab = find_ab()
     if not ab:
-        print("ab not found. Install Apache Bench or add it to PATH")
-        sys.exit(1)
+        sys.exit("ab not found. Install Apache Bench or add it to PATH")
 
     cmd = [ab, "-n", str(n), "-c", str(c), url]
     result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        sys.exit(f"ab failed with code {result.returncode}: {result.stderr}")
+
     return result.stdout
 
 
@@ -73,10 +85,6 @@ def parse_ab_output(output):
 
 
 def run_benchmark(name, port, url_path, work_dir):
-    print(f"\n{'='*50}")
-    print(f"Benchmarking {name} on port {port}...")
-    print(f"{'='*50}")
-
     env = os.environ.copy()
     if "go" in name.lower():
         cmd = ["go", "run", "."]
@@ -84,18 +92,14 @@ def run_benchmark(name, port, url_path, work_dir):
         cmd = ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", str(port)]
         env["PYTHONPATH"] = str(work_dir)
 
-    proc = subprocess.Popen(cmd, cwd=work_dir, env=env)
+    proc = subprocess.Popen(cmd, cwd=work_dir, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     try:
         if not wait_ready(port):
-            print(f"Server {name} failed to start")
             return None
-        print(f"{name} ready")
 
         url = f"http://localhost:{port}{url_path}"
-        print(f"Running: ab -n {REQUESTS} -c {CONCURRENCY} {url}")
         output = run_ab(url, REQUESTS, CONCURRENCY)
-        print(output)
 
         return parse_ab_output(output)
     finally:
@@ -104,35 +108,34 @@ def run_benchmark(name, port, url_path, work_dir):
 
 
 def main():
-    print(f"Benchmark: {REQUESTS} requests, {CONCURRENCY} concurrent")
-    print(f"Computation: count primes up to {BENCHMARK_LIMIT}")
-
     gin_stats = run_benchmark("Gin (Go)", 8080, f"/primes?limit={BENCHMARK_LIMIT}", GOPATH)
     time.sleep(2)
     fastapi_stats = run_benchmark("FastAPI (Python)", 8000, f"/primes?limit={BENCHMARK_LIMIT}", PYPATH)
 
-    print(f"\n{'='*60}")
-    print(f"{'BENCHMARK RESULTS':^60}")
-    print(f"{'='*60}")
-    print(f"{'Metric':<25} {'FastAPI':>15} {'Gin':>15}")
-    print(f"{'-'*60}")
-
     if fastapi_stats and gin_stats:
         rps_gin = gin_stats.get("rps", 0)
         rps_fastapi = fastapi_stats.get("rps", 0)
-        tpr_gin = gin_stats.get("time_per_req", 0)
-        tpr_fastapi = fastapi_stats.get("time_per_req", 0)
 
-        print(f"{'Requests/sec':<25} {rps_fastapi:>15.2f} {rps_gin:>15.2f}")
-        print(f"{'Time/request (ms)':<25} {tpr_fastapi:>15.2f} {tpr_gin:>15.2f}")
-        print(f"{'Complete':<25} {fastapi_stats.get('complete', 0):>15} {gin_stats.get('complete', 0):>15}")
-        print(f"{'Failed':<25} {fastapi_stats.get('failed', 0):>15} {gin_stats.get('failed', 0):>15}")
-
-        faster = "Gin" if rps_gin > rps_fastapi else "FastAPI"
+        faster = "gin" if rps_gin > rps_fastapi else "fastapi"
         diff = abs(rps_gin - rps_fastapi) / max(rps_gin, rps_fastapi) * 100
-        print(f"\n{faster} is {diff:.1f}% faster")
+        speedup = f"{diff:.1f}%"
+
+        results = {
+            "fastapi": fastapi_stats,
+            "gin": gin_stats,
+            "winner": faster,
+            "speedup": speedup,
+            "benchmark_config": {
+                "requests": REQUESTS,
+                "concurrency": CONCURRENCY,
+                "limit": BENCHMARK_LIMIT
+            }
+        }
+
+        with open(RESULTS_FILE, "w") as f:
+            json.dump(results, f, indent=2)
     else:
-        print("Failed to run benchmarks")
+        sys.exit("Failed to run benchmarks")
 
 
 if __name__ == "__main__":

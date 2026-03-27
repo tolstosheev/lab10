@@ -14,12 +14,13 @@ func TestCountPrimes(t *testing.T) {
 		limit int
 		want  int
 	}{
+		{"zero", 0, 0},
+		{"one", 1, 0},
+		{"two", 2, 1},
 		{"ten", 10, 4},
 		{"hundred", 100, 25},
 		{"thousand", 1000, 168},
-		{"empty", 0, 0},
-		{"one", 1, 0},
-		{"two", 2, 1},
+		{"million", 1000000, 78498},
 	}
 
 	for _, tt := range tests {
@@ -36,20 +37,24 @@ func TestPrimesHandler(t *testing.T) {
 	tests := []struct {
 		name       string
 		query      string
-		wantCount  int
 		wantStatus int
 	}{
-		{"ten", "?limit=10", 4, 200},
-		{"hundred", "?limit=100", 25, 200},
-		{"invalid", "?limit=abc", 0, 400},
-		{"negative", "?limit=-1", 0, 400},
+		{"ten", "?limit=10", 200},
+		{"hundred", "?limit=100", 200},
+		{"thousand", "?limit=1000", 200},
+		{"million", "?limit=1000000", 200},
+		{"invalid", "?limit=abc", 400},
+		{"negative", "?limit=-1", 400},
 	}
 
 	gin.SetMode(gin.TestMode)
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			w := httptest.NewRecorder()
-			req, _ := http.NewRequest("GET", "/primes"+tt.query, nil)
+			req, err := http.NewRequest("GET", "/primes"+tt.query, nil)
+			if err != nil {
+				t.Fatalf("failed to create request: %v", err)
+			}
 			r := gin.New()
 			r.GET("/primes", primesHandler)
 			r.ServeHTTP(w, req)
