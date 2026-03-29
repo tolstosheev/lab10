@@ -45,9 +45,16 @@ func main() {
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(gin.Recovery())
-	r.GET("/hello", helloHandler)
+	r.Handle("GET", "/hello", helloHandler)
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
-	_ = docs.SwaggerInfo
+	r.NoMethod(func(c *gin.Context) {
+		c.JSON(405, gin.H{"error": "method not allowed"})
+	})
+	r.NoRoute(func(c *gin.Context) {
+		c.JSON(404, gin.H{"error": "endpoint not found"})
+	})
+	swaggerInfo := docs.SwaggerInfo
+	_ = swaggerInfo
 	if err := r.Run(":8080"); err != nil {
 		panic(err)
 	}

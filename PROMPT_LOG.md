@@ -9,7 +9,7 @@
 ### Промпт 2
 **Промпт:** "Улучши тестовое покрытие, добавь параметризацию в pytest, чтобы benchmark.py выводил результаты в отдельный JSON файл."
 
-**Результат:** Python: добавлен @pytest.mark.parametrize для count_primes и test_primes_endpoint, добавлены edge cases (0, 1, 2, 10, 100, 1000, 1M). Go: расширены table-driven тесты, добавлен тест на million. Benchmark: добавлено сохранение результатов в benchmark_results.json с полями fastapi, gin, winner, speedup, убран вывод в консоль. Все тесты проходят (Go: 14 passed, Python: 11 passed).
+**Результат:** Python: добавлен @pytest.mark.parametrize для count_primes и test_primes_endpoint, добавлены edge cases (0, 1, 2, 10, 100, 1000, 1M). Go: расширены table-driven тесты, добавлен тест на million. Benchmark: добавлено сохранение результатов в benchmark_results.json с полями fastapi, gin, winner, speedup, убран вывод в консоль. Все тесты проходят (Go: 15 passed, Python: 11 passed).
 
 ### Итого
 - Количество промптов: 2
@@ -21,6 +21,11 @@
 ## Задание 2: Swagger для FastAPI и OpenAPI для Gin
 **Инструмент:** opencode (big-pickle).
 ### Промпт 1
-**Промпт:** "Добавить Swagger для FastAPI и OpenAPI для Gin. Два эндпоинта: /hello (возвращает Hello) и /hello?name= (возвращает Hello, name)."
+**Промпт:** "Добавь Swagger для FastAPI и OpenAPI для Gin. Два эндпоинта: /hello (возвращает Hello) и /hello?name= (возвращает Hello, name)."
 
 **Результат:** FastAPI: добавлены metadata (title, version, description), эндпоинты /hello, /docs, /openapi.json. Gin: добавлена библиотека gin-swagger v1.3.3 с swag init, эндпоинты /hello, /swagger/*, /swagger/doc.json. Тесты на обоих языках проверяют эндпоинты и документацию. Все тесты проходят (Go: 3 passed, Python: 4 passed). Требуется реализовать: обработка ошибок 404 для несуществующих эндпоинтов, 400 для невалидных параметров.
+
+### Промпт 2
+**Промпт:** "Улучши тестовое покрытие. Для Python добавь параметризацию в pytest, проверку swagger_ui, openapi_json, ошибок 404/405. Для Go добавь table-driven тесты, проверку swagger документации, ошибок 404/405. Обработка ошибок 404 и 405 в Gin."
+
+**Результат:** FastAPI: добавлена параметризация pytest (@pytest.mark.parametrize для name, path, method), тесты на swagger_ui, openapi_json, ошибки 404/405. Gin: добавлена обработка ошибок 404 (r.NoRoute) и 405 (r.NoMethod), table-driven тесты для hello, 404 ошибок, swagger документации. Все тесты проходят (Go: 13 passed, Python: 14 passed).
