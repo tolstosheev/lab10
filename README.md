@@ -89,3 +89,40 @@ go test ./...
 cd task2_swagger_openapi/fastapi_server
 pytest
 ```
+
+---
+
+## Задание 3: Middleware для логирования в Go
+
+Добавление middleware для логирования HTTP-запросов в Gin с выводом в JSON файл.
+
+### Структура
+```
+task3_logging/
+├── main.go           # Сервер с эндпоинтом /fib
+├── main_test.go      # Тесты
+├── logging.go        # Middleware для логирования
+├── go.mod
+└── go.sum
+```
+
+### Эндпоинт
+
+- `GET /fib?n=10` — возвращает n-е число Фибоначчи (0-92)
+
+### Запуск
+
+```bash
+cd task3_logging
+go run .
+```
+
+### Тесты
+```bash
+cd task3_logging
+go test ./...
+```
+
+### Результат логирования
+
+После запуска тестов создаётся файл `access.json` с массивом всех HTTP-запросов:
