@@ -29,3 +29,8 @@
 **Промпт:** "Улучши тестовое покрытие. Для Python добавь параметризацию в pytest, проверку swagger_ui, openapi_json, ошибок 404/405. Для Go добавь table-driven тесты, проверку swagger документации, ошибок 404/405. Обработка ошибок 404 и 405 в Gin."
 
 **Результат:** FastAPI: добавлена параметризация pytest (@pytest.mark.parametrize для name, path, method), тесты на swagger_ui, openapi_json, ошибки 404/405. Gin: добавлена обработка ошибок 404 (r.NoRoute) и 405 (r.NoMethod), table-driven тесты для hello, 404 ошибок, swagger документации. Все тесты проходят (Go: 13 passed, Python: 14 passed).
+
+### Итого
+- Количество промптов: 2
+- Что пришлось исправлять вручную: Установка gin-swagger (`go get -u github.com/swaggo/gin-swagger` и `go get -u github.com/swaggo/swag/cmd/swag`). Перезапуск `swag init` после добавления аннотаций. Добавление `r.Use(gin.Recovery())` перед регистрацией маршрутов.
+- Время: ~30 мин

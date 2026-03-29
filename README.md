@@ -42,3 +42,50 @@ python benchmark.py
 
 ### Результаты бенчмарка
 См. `task1_api_benchmark/benchmark_results.json`
+
+---
+
+## Задание 2: Swagger для FastAPI и OpenAPI для Gin
+
+Добавление документации API с использованием Swagger UI (FastAPI) и OpenAPI (Gin).
+
+### Структура
+```
+task2_swagger_openapi/
+├── gin_server/           # Go сервер (Gin)
+│   ├── main.go
+│   ├── main_test.go
+│   ├── go.mod
+│   ├── go.sum
+│   └── docs/             # Сгенерированная swagger документация
+└── fastapi_server/       # Python сервер (FastAPI)
+    ├── main.py
+    ├── test_main.py
+    └── requirements.txt
+```
+
+### Эндпоинты
+
+**FastAPI:**
+- `GET /hello?name=World` - приветствие (параметр name опционален, по умолчанию World)
+- `GET /docs` - Swagger UI
+- `GET /openapi.json` - OpenAPI спецификация
+
+**Gin:**
+- `GET /hello?name=World` - приветствие (параметр name опционален, по умолчанию World)
+- `GET /swagger/*any` - Swagger UI
+- `GET /swagger/doc.json` - OpenAPI спецификация
+
+### Запуск тестов
+
+**Go:**
+```bash
+cd task2_swagger_openapi/gin_server
+go test ./...
+```
+
+**Python:**
+```bash
+cd task2_swagger_openapi/fastapi_server
+pytest
+```
