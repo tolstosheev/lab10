@@ -34,3 +34,13 @@
 - Количество промптов: 2
 - Что пришлось исправлять вручную: Установка gin-swagger (`go get -u github.com/swaggo/gin-swagger` и `go get -u github.com/swaggo/swag/cmd/swag`). Перезапуск `swag init` после добавления аннотаций. Добавление `r.Use(gin.Recovery())` перед регистрацией маршрутов.
 - Время: ~30 мин
+
+---
+
+## Задание 3: Middleware для логирования в Go
+**Инструмент:** opencode (big-pickle)
+
+### Промпт 1
+**Промпт:** "Создай middleware для логирования HTTP-запросов в Gin. Логировать: метод, путь, timestamp, статус, latency, IP клиента, User-Agent, X-Request-ID. Эндпоинт: вычисление n-го числа Фибоначчи (/fib?n=10). Table-driven тесты в Go."
+
+**Результат:** Создан подпроект task3_logging с Gin-сервером. Middleware логирует все указанные поля. Эндпоинт /fib принимает n (0-92), возвращает число Фибоначчи. Table-driven тесты: TestFibonacci и TestFibHandler. Тесты проходят. Логирование осуществляется в консоль.
