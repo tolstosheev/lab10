@@ -30,11 +30,18 @@ func fibHandler(c *gin.Context) {
 }
 
 func main() {
+	InitLogging()
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(gin.Recovery())
 	r.Use(LoggingMiddleware())
 	r.GET("/fib", fibHandler)
+	r.NoMethod(func(c *gin.Context) {
+		c.JSON(405, gin.H{"error": "method not allowed"})
+	})
+	r.NoRoute(func(c *gin.Context) {
+		c.JSON(404, gin.H{"error": "endpoint not found"})
+	})
 	if err := r.Run(":8080"); err != nil {
 		panic(err)
 	}
