@@ -4,10 +4,11 @@ import socket
 import json
 import os
 import sys
-import tracemalloc
 import gc
+import psutil
 from pathlib import Path
 from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 RESULTS_FILE = Path(__file__).parent / "benchmark_results.json"
 
@@ -15,10 +16,10 @@ SIZES = [100, 500, 1000, 2000, 5000]
 ALGORITHMS = ["quicksort", "mergesort", "heapsort", "bubblesort"]
 
 REQUESTS_PER_SIZE = {
-    100: 10,
-    500: 5,
-    1000: 3,
-    2000: 2,
+    100: 20,
+    500: 10,
+    1000: 5,
+    2000: 3,
     5000: 2,
 }
 
@@ -66,8 +67,15 @@ def kill_port(port):
 
 def start_gin_server():
     kill_port(GIN_PORT)
+    bin_path = GOPATH / "server.exe"
+    subprocess.run(
+        ["go", "build", "-o", str(bin_path), "."],
+        cwd=GOPATH,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL
+    )
     proc = subprocess.Popen(
-        ["go", "run", "."],
+        [str(bin_path)],
         cwd=GOPATH,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -76,7 +84,23 @@ def start_gin_server():
     if not wait_ready(GIN_PORT):
         proc.terminate()
         return None
-    return proc
+    return proc, proc.pid
+
+
+def get_memory_by_port(port):
+    try:
+        for conn in psutil.net_connections(kind='inet'):
+            laddr = conn.laddr
+            if hasattr(laddr, 'port'):
+                if laddr.port == port and conn.status == 'LISTEN':
+                    try:
+                        proc = psutil.Process(conn.pid)
+                        return proc.memory_info().rss // 1024
+                    except:
+                        pass
+    except:
+        pass
+    return None
 
 
 def start_fastapi_server():
@@ -106,35 +130,44 @@ def stop_server(proc):
             proc.kill()
 
 
-def run_gin_benchmark(size, algorithm, num_requests):
+def run_gin_benchmark(size, algorithm, num_requests, gin_pid=None):
     import requests
 
     url = f"http://localhost:{GIN_PORT}/sort?size={size}&algorithm={algorithm}"
     
     gc.collect()
-    start_time = time.perf_counter()
-    total_time = 0
     
-    for _ in range(num_requests):
-        req_start = time.perf_counter()
-        resp = requests.get(url, timeout=10)
-        req_end = time.perf_counter()
-        total_time += (req_end - req_start)
-        
-        if resp.status_code != 200:
-            return None
+    memory_kb = get_memory_by_port(GIN_PORT)
+    
+    def make_request():
+        resp = requests.get(url, timeout=30)
+        return resp.status_code == 200
+    
+    start_time = time.perf_counter()
+    
+    with ThreadPoolExecutor(max_workers=10) as executor:
+        futures = [executor.submit(make_request) for _ in range(num_requests)]
+        results = [f.result() for f in as_completed(futures)]
     
     end_time = time.perf_counter()
     
-    avg_time_ms = (total_time / num_requests) * 1000
+    memory_kb = get_memory_by_port(GIN_PORT)
+    
+    if not all(results):
+        return None
+    
     total_duration = end_time - start_time
     
-    return {
-        "avg_time_ms": round(avg_time_ms, 2),
+    result = {
+        "avg_time_ms": round((total_duration / num_requests) * 1000, 2),
         "total_time_s": round(total_duration, 2),
         "requests": num_requests,
         "rps": round(num_requests / total_duration, 2)
     }
+    if memory_kb:
+        result["memory_kb"] = memory_kb
+    
+    return result
 
 
 def run_fastapi_benchmark(size, algorithm, num_requests):
@@ -143,36 +176,35 @@ def run_fastapi_benchmark(size, algorithm, num_requests):
     url = f"http://localhost:{FASTAPI_PORT}/sort?size={size}&algorithm={algorithm}"
     
     gc.collect()
-    tracemalloc.start()
+    
+    def make_request():
+        resp = requests.get(url, timeout=30)
+        return resp.status_code == 200
     
     start_time = time.perf_counter()
-    total_time = 0
     
-    for _ in range(num_requests):
-        req_start = time.perf_counter()
-        resp = requests.get(url, timeout=10)
-        req_end = time.perf_counter()
-        total_time += (req_end - req_start)
-        
-        if resp.status_code != 200:
-            tracemalloc.stop()
-            return None
+    with ThreadPoolExecutor(max_workers=10) as executor:
+        futures = [executor.submit(make_request) for _ in range(num_requests)]
+        results = [f.result() for f in as_completed(futures)]
     
     end_time = time.perf_counter()
     
-    current, peak = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
+    memory_kb = get_memory_by_port(FASTAPI_PORT)
     
-    avg_time_ms = (total_time / num_requests) * 1000
+    if not all(results):
+        return None
+    
     total_duration = end_time - start_time
     
-    return {
-        "avg_time_ms": round(avg_time_ms, 2),
+    result = {
+        "avg_time_ms": round((total_duration / num_requests) * 1000, 2),
         "total_time_s": round(total_duration, 2),
         "requests": num_requests,
-        "rps": round(num_requests / total_duration, 2),
-        "memory_kb": round(peak / 1024, 2)
+        "rps": round(num_requests / total_duration, 2)
     }
+    if memory_kb:
+        result["memory_kb"] = memory_kb
+    return result
 
 
 def main():
@@ -193,10 +225,11 @@ def main():
     }
     
     print("\nStarting Gin server...")
-    gin_proc = start_gin_server()
-    if not gin_proc:
+    gin_result = start_gin_server()
+    if not gin_result:
         print("Failed to start Gin server")
         return
+    gin_proc = gin_result[0]
     
     print("Starting FastAPI server...")
     fastapi_proc = start_fastapi_server()
@@ -219,7 +252,11 @@ def main():
                 gin_result = run_gin_benchmark(size, algorithm, num_requests)
                 if gin_result:
                     results["gin"][algorithm][str(size)] = gin_result
-                    print(f"OK {gin_result['avg_time_ms']}ms, {gin_result['rps']} rps")
+                    mem_kb = gin_result.get('memory_kb')
+                    if mem_kb:
+                        print(f"OK {gin_result['avg_time_ms']}ms, {gin_result['rps']} rps, {mem_kb}KB")
+                    else:
+                        print(f"OK {gin_result['avg_time_ms']}ms, {gin_result['rps']} rps")
                 else:
                     print("FAIL")
                 
@@ -227,7 +264,11 @@ def main():
                 fastapi_result = run_fastapi_benchmark(size, algorithm, num_requests)
                 if fastapi_result:
                     results["fastapi"][algorithm][str(size)] = fastapi_result
-                    print(f"OK {fastapi_result['avg_time_ms']}ms, {fastapi_result['rps']} rps, {fastapi_result['memory_kb']}KB")
+                    mem_kb = fastapi_result.get('memory_kb')
+                    if mem_kb:
+                        print(f"OK {fastapi_result['avg_time_ms']}ms, {fastapi_result['rps']} rps, {mem_kb}KB")
+                    else:
+                        print(f"OK {fastapi_result['avg_time_ms']}ms, {fastapi_result['rps']} rps")
                 else:
                     print("FAIL")
     finally:
@@ -239,6 +280,10 @@ def main():
     total_fastapi_time = 0
     total_gin_rps = 0
     total_fastapi_rps = 0
+    total_gin_memory = 0
+    total_fastapi_memory = 0
+    gin_mem_count = 0
+    fastapi_mem_count = 0
     
     for algorithm in ALGORITHMS:
         for size in SIZES:
@@ -246,15 +291,23 @@ def main():
             if s in results["gin"][algorithm]:
                 total_gin_time += results["gin"][algorithm][s]["avg_time_ms"]
                 total_gin_rps += results["gin"][algorithm][s]["rps"]
+                if "memory_kb" in results["gin"][algorithm][s]:
+                    total_gin_memory += results["gin"][algorithm][s]["memory_kb"]
+                    gin_mem_count += 1
             if s in results["fastapi"][algorithm]:
                 total_fastapi_time += results["fastapi"][algorithm][s]["avg_time_ms"]
                 total_fastapi_rps += results["fastapi"][algorithm][s]["rps"]
+                if "memory_kb" in results["fastapi"][algorithm][s]:
+                    total_fastapi_memory += results["fastapi"][algorithm][s]["memory_kb"]
+                    fastapi_mem_count += 1
     
     count = len(SIZES) * len(ALGORITHMS)
     avg_gin_time = total_gin_time / count
     avg_fastapi_time = total_fastapi_time / count
     avg_gin_rps = total_gin_rps / count
     avg_fastapi_rps = total_fastapi_rps / count
+    avg_gin_memory = total_gin_memory / gin_mem_count if gin_mem_count > 0 else 0
+    avg_fastapi_memory = total_fastapi_memory / fastapi_mem_count if fastapi_mem_count > 0 else 0
     
     results["summary"] = {
         "avg_time_ms": {
@@ -265,6 +318,10 @@ def main():
             "gin": round(avg_gin_rps, 2),
             "fastapi": round(avg_fastapi_rps, 2)
         },
+        "avg_memory_kb": {
+            "gin": round(avg_gin_memory, 2),
+            "fastapi": round(avg_fastapi_memory, 2)
+        },
         "winner": "gin" if avg_gin_time < avg_fastapi_time else "fastapi",
         "speedup": f"{round(abs(avg_fastapi_time - avg_gin_time) / max(avg_gin_time, avg_fastapi_time) * 100, 1)}%"
     }
@@ -274,8 +331,8 @@ def main():
     
     print(f"\nResults saved to {RESULTS_FILE}")
     print(f"\nSummary:")
-    print(f"  Gin: {avg_gin_time:.2f}ms avg, {avg_gin_rps:.2f} rps")
-    print(f"  FastAPI: {avg_fastapi_time:.2f}ms avg, {avg_fastapi_rps:.2f} rps")
+    print(f"  Gin: {avg_gin_time:.2f}ms avg, {avg_gin_rps:.2f} rps, {avg_gin_memory:.0f}KB memory")
+    print(f"  FastAPI: {avg_fastapi_time:.2f}ms avg, {avg_fastapi_rps:.2f} rps, {avg_fastapi_memory:.0f}KB memory")
     print(f"  Winner: {results['summary']['winner']} ({results['summary']['speedup']} faster)")
 
 

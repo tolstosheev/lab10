@@ -2,6 +2,7 @@ package main
 
 import (
 	"net/http"
+	"runtime"
 	"strconv"
 	"time"
 
@@ -70,11 +71,22 @@ func sortHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
+func memoryHandler(c *gin.Context) {
+	var m runtime.MemStats
+	runtime.ReadMemStats(&m)
+	c.JSON(http.StatusOK, gin.H{
+		"heap_alloc_kb":  m.HeapAlloc / 1024,
+		"total_alloc_kb": m.TotalAlloc / 1024,
+		"sys_kb":         m.Sys / 1024,
+	})
+}
+
 func main() {
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(gin.Recovery())
 	r.GET("/sort", sortHandler)
+	r.GET("/memory", memoryHandler)
 	r.NoRoute(func(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "not found"})
 	})

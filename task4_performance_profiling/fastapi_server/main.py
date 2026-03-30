@@ -1,8 +1,12 @@
 from fastapi import FastAPI, Query
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
+import asyncio
 import time
 import sort
+from concurrent.futures import ThreadPoolExecutor
+
+executor = ThreadPoolExecutor(max_workers=4)
 
 
 def sort_array(arr, algorithm):
@@ -43,7 +47,7 @@ async def sort_endpoint(
     arr = sort.generate_random_array(size)
 
     start = time.perf_counter()
-    sorted_arr = sort_array(arr, algorithm)
+    sorted_arr = await asyncio.get_event_loop().run_in_executor(executor, sort_array, arr, algorithm)
     elapsed = time.perf_counter() - start
 
     return {
