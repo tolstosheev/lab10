@@ -1,145 +1,35 @@
 [
   {
     "method": "GET",
-    "path": "/fib?n=0",
-    "timestamp": "2026-03-29 19:02:23",
+    "path": "/fib?n=5",
+    "timestamp": "2026-03-30 18:16:27",
     "status": 200,
-    "latency": "0s",
+    "latency": "588.6µs",
     "ip": "::1",
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
+    "user_agent": "Go-http-client/1.1",
     "request_id": "-",
-    "response": "{\"result\":0}"
-  },
-  {
-    "method": "GET",
-    "path": "/fib?n=12",
-    "timestamp": "2026-03-29 19:02:25",
-    "status": 200,
-    "latency": "0s",
-    "ip": "::1",
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
-    "request_id": "-",
-    "response": "{\"result\":144}"
+    "response": "{\"result\":5}"
   },
   {
     "method": "GET",
     "path": "/fib?n=10",
-    "timestamp": "2026-03-29 19:02:28",
+    "timestamp": "2026-03-30 18:16:27",
     "status": 200,
     "latency": "0s",
     "ip": "::1",
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
+    "user_agent": "Go-http-client/1.1",
     "request_id": "-",
     "response": "{\"result\":55}"
   },
   {
     "method": "GET",
-    "path": "/fib?n=66",
-    "timestamp": "2026-03-29 19:02:31",
+    "path": "/fib?n=20",
+    "timestamp": "2026-03-30 18:16:27",
     "status": 200,
     "latency": "0s",
     "ip": "::1",
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
+    "user_agent": "Go-http-client/1.1",
     "request_id": "-",
-    "response": "{\"result\":27777890035288}"
-  },
-  {
-    "method": "GET",
-    "path": "/fib?n=92",
-    "timestamp": "2026-03-29 19:02:34",
-    "status": 200,
-    "latency": "0s",
-    "ip": "::1",
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
-    "request_id": "-",
-    "response": "{\"result\":7540113804746346429}"
-  },
-  {
-    "method": "GET",
-    "path": "/fib?n=93",
-    "timestamp": "2026-03-29 19:02:37",
-    "status": 400,
-    "latency": "0s",
-    "ip": "::1",
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
-    "request_id": "-",
-    "response": "{\"error\":\"invalid n parameter (0-92)\"}"
-  },
-  {
-    "method": "GET",
-    "path": "/fib?n=0",
-    "timestamp": "2026-03-29 19:02:39",
-    "status": 200,
-    "latency": "0s",
-    "ip": "::1",
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
-    "request_id": "-",
-    "response": "{\"result\":0}"
-  },
-  {
-    "method": "GET",
-    "path": "/fib?n=-1",
-    "timestamp": "2026-03-29 19:02:42",
-    "status": 400,
-    "latency": "0s",
-    "ip": "::1",
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
-    "request_id": "-",
-    "response": "{\"error\":\"invalid n parameter (0-92)\"}"
-  },
-  {
-    "method": "GET",
-    "path": "/fib?n=4",
-    "timestamp": "2026-03-29 19:02:44",
-    "status": 200,
-    "latency": "0s",
-    "ip": "::1",
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
-    "request_id": "-",
-    "response": "{\"result\":3}"
-  },
-  {
-    "method": "GET",
-    "path": "/fib?n=",
-    "timestamp": "2026-03-29 19:02:47",
-    "status": 400,
-    "latency": "0s",
-    "ip": "::1",
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
-    "request_id": "-",
-    "response": "{\"error\":\"invalid n parameter (0-92)\"}"
-  },
-  {
-    "method": "GET",
-    "path": "/fib?n=%D0%B2%D0%BC%D1%8B%D0%BC%D0%B2%D1%8B%D0%BC",
-    "timestamp": "2026-03-29 19:02:51",
-    "status": 400,
-    "latency": "0s",
-    "ip": "::1",
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
-    "request_id": "-",
-    "response": "{\"error\":\"invalid n parameter (0-92)\"}"
-  },
-  {
-    "method": "GET",
-    "path": "/fib",
-    "timestamp": "2026-03-29 19:02:54",
-    "status": 400,
-    "latency": "0s",
-    "ip": "::1",
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
-    "request_id": "-",
-    "response": "{\"error\":\"invalid n parameter (0-92)\"}"
-  },
-  {
-    "method": "GET",
-    "path": "/",
-    "timestamp": "2026-03-29 19:02:58",
-    "status": 404,
-    "latency": "0s",
-    "ip": "::1",
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
-    "request_id": "-",
-    "response": "{\"error\":\"endpoint not found\"}"
+    "response": "{\"result\":6765}"
   }
 ]

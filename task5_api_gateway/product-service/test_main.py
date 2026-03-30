@@ -26,7 +26,7 @@ class TestListProducts:
 
 class TestGetProduct:
     def test_get_product_not_found(self, client):
-        response = client.get("/products/1")
+        response = client.get("/products/999")
         assert response.status_code == 404
 
 

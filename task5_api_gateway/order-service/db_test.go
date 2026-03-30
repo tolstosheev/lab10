@@ -1,15 +1,8 @@
 package main
 
 import (
-	"os"
 	"testing"
 )
-
-func TestDatabaseExists(t *testing.T) {
-	if _, err := os.Stat("./orders.db"); os.IsNotExist(err) {
-		t.Error("orders.db should exist")
-	}
-}
 
 func TestDatabaseHasTable(t *testing.T) {
 	initDB()

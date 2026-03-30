@@ -22,7 +22,7 @@ type Order struct {
 
 var db *sql.DB
 var mu sync.Mutex
-var prices = map[int]float64{1: 999.99, 2: 599.99, 3: 399.99}
+var prices = map[int]float64{1: 1299.99, 2: 29.99, 3: 149.99, 4: 399.99, 5: 79.99, 6: 199.99, 7: 24.99, 8: 129.99}
 
 func initDB() {
 	dbPath := os.Getenv("DB_PATH")
@@ -46,6 +46,27 @@ func initDB() {
 	`)
 	if err != nil {
 		panic(err)
+	}
+
+	var count int
+	db.QueryRow("SELECT COUNT(*) FROM orders").Scan(&count)
+	if count == 0 {
+		seedOrders := []struct {
+			userID, productID, quantity int
+			status                      string
+			total                       float64
+		}{
+			{1, 1, 1, "pending", 1299.99},
+			{1, 3, 1, "pending", 149.99},
+			{2, 2, 2, "pending", 59.98},
+			{2, 6, 1, "pending", 199.99},
+			{3, 4, 1, "pending", 399.99},
+			{3, 5, 1, "pending", 79.99},
+		}
+		for _, o := range seedOrders {
+			db.Exec("INSERT INTO orders (user_id, product_id, quantity, status, total) VALUES (?, ?, ?, ?, ?)",
+				o.userID, o.productID, o.quantity, o.status, o.total)
+		}
 	}
 }
 

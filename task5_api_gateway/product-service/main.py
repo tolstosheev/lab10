@@ -19,6 +19,19 @@ def init_db():
             stock INTEGER NOT NULL
         )
     """)
+    cursor.execute("SELECT COUNT(*) FROM products")
+    if cursor.fetchone()[0] == 0:
+        seed_products = [
+            ("Laptop Pro", 1299.99, 15),
+            ("Wireless Mouse", 29.99, 50),
+            ("Mechanical Keyboard", 149.99, 25),
+            ("Monitor 27\"", 399.99, 20),
+            ("Webcam HD", 79.99, 30),
+            ("Headphones", 199.99, 40),
+            ("USB Hub", 24.99, 100),
+            ("External SSD 1TB", 129.99, 35),
+        ]
+        cursor.executemany("INSERT INTO products (name, price, stock) VALUES (?, ?, ?)", seed_products)
     conn.commit()
     conn.close()
 

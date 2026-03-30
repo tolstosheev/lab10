@@ -168,8 +168,8 @@ func TestCreateOrder(t *testing.T) {
 		wantStatus int
 		wantTotal  float64
 	}{
-		{"valid order", 1, 1, 2, 201, 1999.98},
-		{"valid order phone", 2, 2, 3, 201, 1799.97},
+		{"valid order", 1, 1, 2, 201, 2599.98},
+		{"valid order phone", 2, 2, 3, 201, 89.97},
 		{"invalid product", 1, 999, 1, 400, 0},
 		{"zero quantity", 1, 1, 0, 400, 0},
 	}
@@ -216,7 +216,7 @@ func TestGetOrder(t *testing.T) {
 	defer db.Close()
 	defer os.Remove("./orders_test.db")
 
-	db.Exec("INSERT INTO orders (user_id, product_id, quantity, status, total) VALUES (1, 1, 2, 'pending', 1999.98)")
+	db.Exec("INSERT INTO orders (user_id, product_id, quantity, status, total) VALUES (1, 1, 2, 'pending', 2599.98)")
 
 	r := setupRouter(db)
 	w := httptest.NewRecorder()

@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"strings"
@@ -57,9 +58,13 @@ func proxyHandler(serviceURL string) gin.HandlerFunc {
 		c.Header("Content-Type", resp.Header.Get("Content-Type"))
 		c.Status(resp.StatusCode)
 
-		buf := make([]byte, 1024)
-		n, _ := resp.Body.Read(buf)
-		c.Data(resp.StatusCode, resp.Header.Get("Content-Type"), buf[:n])
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			atomic.AddUint64(&stats.Errors, 1)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to read response"})
+			return
+		}
+		c.Data(resp.StatusCode, resp.Header.Get("Content-Type"), body)
 	}
 }
 

@@ -26,7 +26,7 @@ class TestListUsers:
 
 class TestGetUser:
     def test_get_user_not_found(self, client):
-        response = client.get("/users/1")
+        response = client.get("/users/999")
         assert response.status_code == 404
 
 

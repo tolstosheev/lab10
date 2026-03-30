@@ -18,6 +18,14 @@ def init_db():
             email TEXT NOT NULL UNIQUE
         )
     """)
+    cursor.execute("SELECT COUNT(*) FROM users")
+    if cursor.fetchone()[0] == 0:
+        seed_users = [
+            ("Alice Johnson", "alice@example.com"),
+            ("Bob Smith", "bob@example.com"),
+            ("Charlie Brown", "charlie@example.com"),
+        ]
+        cursor.executemany("INSERT INTO users (name, email) VALUES (?, ?)", seed_users)
     conn.commit()
     conn.close()
 
