@@ -125,4 +125,63 @@ go test ./...
 
 ### Результат логирования
 
-После запуска тестов создаётся файл `access.json` с массивом всех HTTP-запросов:
+После запуска тестов создаётся файл `access.json` с массивом всех HTTP-запросов.
+
+---
+
+## Задание 4: Тесты производительности и сравнение потребления памяти
+
+Сравнение производительности и потребления памяти между FastAPI и Gin с использованием сортировки массивов.
+
+### Структура
+```
+task4_performance_profiling/
+├── benchmark.py              # Скрипт профилирования
+├── benchmark_results.json   # Результаты
+├── gin_server/              # Go сервер (Gin)
+│   ├── main.go            # Эндпоинты /sort и /memory
+│   ├── sort.go            # Алгоритмы сортировки
+│   ├── main_test.go       # Table-driven тесты
+│   ├── go.mod
+│   └── go.sum
+└── fastapi_server/         # Python сервер (FastAPI)
+    ├── main.py            # Эндпоинт /sort
+    ├── sort.py            # Алгоритмы сортировки
+    ├── test_main.py       # Pytest тесты
+    └── requirements.txt
+```
+
+### Эндпоинты
+
+**Оба сервера:**
+- `GET /sort?size=100&algorithm=quicksort` — сортировка массива
+- `GET /memory` (только Gin) — потребление памяти
+
+**Параметры:**
+- `size`: размер массива (100, 500, 1000, 2000, 5000)
+- `algorithm`: quicksort, mergesort, heapsort, bubblesort
+
+### Запуск тестов
+
+**Go:**
+```bash
+cd task4_performance_profiling/gin_server
+go test ./...
+```
+
+**Python:**
+```bash
+cd task4_performance_profiling/fastapi_server
+pytest
+```
+
+### Запуск профилирования
+```bash
+cd task4_performance_profiling
+python benchmark.py
+```
+
+### Результаты профилирования
+- Gin: ~5.6ms avg, 269 rps, 18MB memory
+- FastAPI: ~640ms avg, 2.8 rps, 53MB memory
+- Gin быстрее на 99.1% и использует в 3 раза меньше памяти
