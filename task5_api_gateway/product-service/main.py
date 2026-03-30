@@ -1,10 +1,32 @@
+import sqlite3
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import Optional
 from contextlib import asynccontextmanager
+import os
 
-products_db = {}
-next_id = 1
+DB_PATH = os.getenv("DB_PATH", os.path.join(os.path.dirname(__file__), "products.db"))
+
+
+def init_db():
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS products (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            price REAL NOT NULL,
+            stock INTEGER NOT NULL
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
 
 
 class Product(BaseModel):
@@ -16,13 +38,7 @@ class Product(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global next_id
-    products_db.clear()
-    next_id = 1
-    products_db[1] = {"id": 1, "name": "Laptop", "price": 999.99, "stock": 10}
-    products_db[2] = {"id": 2, "name": "Phone", "price": 599.99, "stock": 25}
-    products_db[3] = {"id": 3, "name": "Tablet", "price": 399.99, "stock": 15}
-    next_id = 4
+    init_db()
     yield
 
 
@@ -36,23 +52,39 @@ def health():
 
 @app.get("/products")
 def list_products():
-    return list(products_db.values())
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, name, price, stock FROM products")
+    products = [{"id": row[0], "name": row[1], "price": row[2], "stock": row[3]} for row in cursor.fetchall()]
+    conn.close()
+    return products
 
 
 @app.get("/products/{product_id}")
 def get_product(product_id: int):
-    if product_id not in products_db:
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, name, price, stock FROM products WHERE id = ?", (product_id,))
+    row = cursor.fetchone()
+    conn.close()
+    if not row:
         raise HTTPException(status_code=404, detail="Product not found")
-    return products_db[product_id]
+    return {"id": row[0], "name": row[1], "price": row[2], "stock": row[3]}
 
 
 @app.post("/products")
 def create_product(product: Product):
-    global next_id
-    product.id = next_id
-    products_db[next_id] = product.model_dump()
-    next_id += 1
-    return products_db[next_id - 1]
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("INSERT INTO products (name, price, stock) VALUES (?, ?, ?)", 
+                   (product.name, product.price, product.stock))
+    product_id = cursor.lastrowid
+    conn.commit()
+    cursor.execute("SELECT id, name, price, stock FROM products WHERE id = ?", (product_id,))
+    row = cursor.fetchone()
+    result = {"id": row[0], "name": row[1], "price": row[2], "stock": row[3]}
+    conn.close()
+    return result
 
 
 if __name__ == "__main__":

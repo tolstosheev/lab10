@@ -1,11 +1,14 @@
 package main
 
 import (
+	"database/sql"
 	"net/http"
+	"os"
 	"strconv"
 	"sync"
 
 	"github.com/gin-gonic/gin"
+	_ "github.com/glebarez/sqlite"
 )
 
 type Order struct {
@@ -17,12 +20,34 @@ type Order struct {
 	Total     float64 `json:"total"`
 }
 
-var (
-	orders = make(map[int]*Order)
-	nextID = 1
-	mu     sync.Mutex
-	prices = map[int]float64{1: 999.99, 2: 599.99, 3: 399.99}
-)
+var db *sql.DB
+var mu sync.Mutex
+var prices = map[int]float64{1: 999.99, 2: 599.99, 3: 399.99}
+
+func initDB() {
+	dbPath := os.Getenv("DB_PATH")
+	if dbPath == "" {
+		dbPath = "./orders.db"
+	}
+	var err error
+	db, err = sql.Open("sqlite", dbPath)
+	if err != nil {
+		panic(err)
+	}
+	_, err = db.Exec(`
+		CREATE TABLE IF NOT EXISTS orders (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			user_id INTEGER NOT NULL,
+			product_id INTEGER NOT NULL,
+			quantity INTEGER NOT NULL,
+			status TEXT NOT NULL,
+			total REAL NOT NULL
+		)
+	`)
+	if err != nil {
+		panic(err)
+	}
+}
 
 func createOrder(c *gin.Context) {
 	var req struct {
@@ -43,27 +68,50 @@ func createOrder(c *gin.Context) {
 	}
 
 	mu.Lock()
-	order := &Order{
-		ID:        nextID,
+	total := price * float64(req.Quantity)
+	result, err := db.Exec(
+		"INSERT INTO orders (user_id, product_id, quantity, status, total) VALUES (?, ?, ?, ?, ?)",
+		req.UserID, req.ProductID, req.Quantity, "pending", total,
+	)
+	if err != nil {
+		mu.Unlock()
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create order"})
+		return
+	}
+	id, _ := result.LastInsertId()
+	mu.Unlock()
+
+	c.JSON(http.StatusCreated, Order{
+		ID:        int(id),
 		UserID:    req.UserID,
 		ProductID: req.ProductID,
 		Quantity:  req.Quantity,
 		Status:    "pending",
-		Total:     price * float64(req.Quantity),
-	}
-	orders[nextID] = order
-	nextID++
-	mu.Unlock()
-
-	c.JSON(http.StatusCreated, order)
+		Total:     total,
+	})
 }
 
 func getOrders(c *gin.Context) {
-	result := make([]*Order, 0, len(orders))
-	for _, o := range orders {
-		result = append(result, o)
+	mu.Lock()
+	rows, err := db.Query("SELECT id, user_id, product_id, quantity, status, total FROM orders")
+	if err != nil {
+		mu.Unlock()
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to query orders"})
+		return
 	}
-	c.JSON(http.StatusOK, result)
+	var orders []Order
+	for rows.Next() {
+		var o Order
+		rows.Scan(&o.ID, &o.UserID, &o.ProductID, &o.Quantity, &o.Status, &o.Total)
+		orders = append(orders, o)
+	}
+	rows.Close()
+	mu.Unlock()
+
+	if orders == nil {
+		orders = []Order{}
+	}
+	c.JSON(http.StatusOK, orders)
 }
 
 func getOrder(c *gin.Context) {
@@ -73,13 +121,22 @@ func getOrder(c *gin.Context) {
 		return
 	}
 
-	order, ok := orders[id]
-	if !ok {
+	mu.Lock()
+	var o Order
+	err = db.QueryRow("SELECT id, user_id, product_id, quantity, status, total FROM orders WHERE id = ?", id).
+		Scan(&o.ID, &o.UserID, &o.ProductID, &o.Quantity, &o.Status, &o.Total)
+	mu.Unlock()
+
+	if err == sql.ErrNoRows {
 		c.JSON(http.StatusNotFound, gin.H{"error": "order not found"})
 		return
 	}
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to query order"})
+		return
+	}
 
-	c.JSON(http.StatusOK, order)
+	c.JSON(http.StatusOK, o)
 }
 
 func healthHandler(c *gin.Context) {
@@ -87,6 +144,9 @@ func healthHandler(c *gin.Context) {
 }
 
 func main() {
+	initDB()
+	defer db.Close()
+
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(gin.Recovery())

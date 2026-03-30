@@ -1,10 +1,31 @@
+import sqlite3
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import Optional
 from contextlib import asynccontextmanager
+import os
 
-users_db = {}
-next_id = 1
+DB_PATH = os.getenv("DB_PATH", os.path.join(os.path.dirname(__file__), "users.db"))
+
+
+def init_db():
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
 
 
 class User(BaseModel):
@@ -15,13 +36,7 @@ class User(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global next_id
-    users_db.clear()
-    next_id = 1
-    users_db[1] = {"id": 1, "name": "Alice", "email": "alice@example.com"}
-    users_db[2] = {"id": 2, "name": "Bob", "email": "bob@example.com"}
-    users_db[3] = {"id": 3, "name": "Charlie", "email": "charlie@example.com"}
-    next_id = 4
+    init_db()
     yield
 
 
@@ -35,30 +50,55 @@ def health():
 
 @app.get("/users")
 def list_users():
-    return list(users_db.values())
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, name, email FROM users")
+    users = [{"id": row[0], "name": row[1], "email": row[2]} for row in cursor.fetchall()]
+    conn.close()
+    return users
 
 
 @app.get("/users/{user_id}")
 def get_user(user_id: int):
-    if user_id not in users_db:
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, name, email FROM users WHERE id = ?", (user_id,))
+    row = cursor.fetchone()
+    conn.close()
+    if not row:
         raise HTTPException(status_code=404, detail="User not found")
-    return users_db[user_id]
+    return {"id": row[0], "name": row[1], "email": row[2]}
 
 
 @app.post("/users")
 def create_user(user: User):
-    global next_id
-    user.id = next_id
-    users_db[next_id] = user.model_dump()
-    next_id += 1
-    return users_db[next_id - 1]
+    conn = get_db()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("INSERT INTO users (name, email) VALUES (?, ?)", (user.name, user.email))
+        user_id = cursor.lastrowid
+        conn.commit()
+        cursor.execute("SELECT id, name, email FROM users WHERE id = ?", (user_id,))
+        row = cursor.fetchone()
+        result = {"id": row[0], "name": row[1], "email": row[2]}
+    except sqlite3.IntegrityError:
+        conn.close()
+        raise HTTPException(status_code=400, detail="Email already exists")
+    conn.close()
+    return result
 
 
 @app.delete("/users/{user_id}")
 def delete_user(user_id: int):
-    if user_id not in users_db:
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id FROM users WHERE id = ?", (user_id,))
+    if not cursor.fetchone():
+        conn.close()
         raise HTTPException(status_code=404, detail="User not found")
-    del users_db[user_id]
+    cursor.execute("DELETE FROM users WHERE id = ?", (user_id,))
+    conn.commit()
+    conn.close()
     return {"message": "User deleted"}
 
 

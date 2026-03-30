@@ -99,3 +99,8 @@
 **Промпт:** "Создать API-шлюз на Go с маршрутизацией к микросервисам (Python/FastAPI + Go/Gin). Три микросервиса: user-service (8001) - CRUD пользователей, product-service (8002) - CRUD товаров, order-service (8003) - управление заказами. Gateway (8000) маршрутизирует /api/users, /api/products, /api/orders. Добавить /gateway/health."
 
 **Результат:** Создана структура: 4 сервиса (user/product/order + gateway). Gateway с proxyHandler и health check. Тесты: Python 14 passed, Go 5 passed. Нет тестов для gateway. Нет единой БД - каждый сервис хранит данные в памяти.
+
+### Промпт 2
+**Промпт:** "Миграция на SQLite для всех сервисов. Добавить тесты для БД (отдельные файлы test_db.py). Добавить тесты для gateway (Python + Go). Тесты должны использовать параметризацию и table-driven подход."
+
+**Результат:** Все сервисы переведены на SQLite (users.db, products.db, orders.db). Добавлены переменные окружения для путей к БД (DB_PATH). Удалены seed данные из init_db(). Добавлены отдельные тесты для БД: test_db.py для user/product (Python), db_test.go для order (Go). Добавлены тесты для gateway: test_gateway.py (Python, 11 тестов с параметризацией), main_test.go (Go, table-driven). Добавлены *.db в .gitignore. Тесты: Python 32 passed, Go 13 passed.
