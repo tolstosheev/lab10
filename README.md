@@ -185,3 +185,125 @@ python benchmark.py
 - Gin: ~5.6ms avg, 269 rps, 18MB memory
 - FastAPI: ~640ms avg, 2.8 rps, 53MB memory
 - Gin быстрее на 99.1% и использует в 3 раза меньше памяти
+
+---
+
+## Задание 5: API-шлюз с микросервисами и дашборд
+
+Создание API-шлюза на Go (Gin) с маршрутизацией к микросервисам на Python (FastAPI) и Go.
+
+### Структура
+```
+task5_api_gateway/
+├── gateway/              # API-шлюз (Go/Gin)
+│   ├── main.go           # Проксирование + health check
+│   ├── main_test.go      # Тесты
+│   ├── go.mod
+│   └── go.sum
+├── user-service/         # Микросервис пользователей (Python/FastAPI)
+│   ├── main.py
+│   ├── test_main.py
+│   ├── test_db.py
+│   └── requirements.txt
+├── product-service/      # Микросервис товаров (Python/FastAPI)
+│   ├── main.py
+│   ├── test_main.py
+│   ├── test_db.py
+│   └── requirements.txt
+├── order-service/        # Микросервис заказов (Go/Gin)
+│   ├── main.go
+│   ├── main_test.go
+│   ├── db_test.go
+│   ├── go.mod
+│   └── go.sum
+└── dashboard/            # Дашборд (Flask)
+    ├── main.py
+    └── templates/
+        └── index.html
+```
+
+### Эндпоинты
+
+**Gateway (port 8000):**
+- `GET /gateway/health` — статус всех сервисов
+- `GET /gateway/stats` — статистика запросов
+- `GET /api/users` — список пользователей
+- `GET /api/products` — список товаров
+- `GET /api/orders` — список заказов
+- `POST /api/orders` — создать заказ
+
+**User Service (port 8001):**
+- `GET /users` — список пользователей
+- `GET /users/:id` — получить пользователя
+- `POST /users` — создать пользователя
+- `DELETE /users/:id` — удалить пользователя
+- `GET /health` — статус сервиса
+
+**Product Service (port 8002):**
+- `GET /products` — список товаров
+- `GET /products/:id` — получить товар
+- `POST /products` — создать товар
+- `GET /health` — статус сервиса
+
+**Order Service (port 8003):**
+- `GET /orders` — список заказов
+- `GET /orders/:id` — получить заказ
+- `POST /orders` — создать заказ
+- `GET /health` — статус сервиса
+
+**Dashboard (port 5000):**
+- `GET /` — веб-интерфейс (только чтение)
+
+### Запуск сервисов
+
+```bash
+# User Service
+cd task5_api_gateway/user-service
+python -m uvicorn main:app --host 0.0.0.0 --port 8001
+
+# Product Service
+cd task5_api_gateway/product-service
+python -m uvicorn main:app --host 0.0.0.0 --port 8002
+
+# Order Service
+cd task5_api_gateway/order-service
+go run .
+
+# Gateway
+cd task5_api_gateway/gateway
+go run .
+
+# Dashboard
+cd task5_api_gateway/dashboard
+python main.py
+```
+
+### Запуск тестов
+
+**Go:**
+```bash
+cd task5_api_gateway/gateway
+go test ./...
+
+cd task5_api_gateway/order-service
+go test ./...
+```
+
+**Python:**
+```bash
+cd task5_api_gateway/user-service
+pytest
+
+cd task5_api_gateway/product-service
+pytest
+```
+
+### Защита БД
+- `*.db` в .gitignore
+- Переменная окружения `DB_PATH` для изоляции
+- Тесты используют отдельные БД (test_*.db)
+
+### Тесты
+- Go: 12 passed (gateway 4 + order-service 8)
+- Python: 21 passed (user-service 12 + product-service 9)
+- **Всего: 33 теста**

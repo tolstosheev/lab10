@@ -2,9 +2,9 @@
   {
     "method": "GET",
     "path": "/fib?n=5",
-    "timestamp": "2026-03-30 18:16:27",
+    "timestamp": "2026-03-30 18:25:21",
     "status": 200,
-    "latency": "588.6µs",
+    "latency": "587µs",
     "ip": "::1",
     "user_agent": "Go-http-client/1.1",
     "request_id": "-",
@@ -13,7 +13,7 @@
   {
     "method": "GET",
     "path": "/fib?n=10",
-    "timestamp": "2026-03-30 18:16:27",
+    "timestamp": "2026-03-30 18:25:21",
     "status": 200,
     "latency": "0s",
     "ip": "::1",
@@ -24,7 +24,7 @@
   {
     "method": "GET",
     "path": "/fib?n=20",
-    "timestamp": "2026-03-30 18:16:27",
+    "timestamp": "2026-03-30 18:25:21",
     "status": 200,
     "latency": "0s",
     "ip": "::1",
