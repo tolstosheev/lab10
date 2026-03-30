@@ -88,3 +88,14 @@
 - Исправлен хардкод `.exe` в benchmark.py: заменено на кроссплатформенное решение с `platform.system()`
 - Исправлено игнорирование ошибок в Go тестах (main_test.go:134,149): добавлена проверка `err` через `t.Fatalf`
 - Удалены .exe файлы (server.exe, gin_test.exe) из рабочей директории
+
+---
+
+## Задание 5: Создать API-шлюз на Go, который маршрутизирует запросы к разным микросервисам
+
+**Инструмент:** opencode (big-pickle)
+
+### Промпт 1
+**Промпт:** "Создать API-шлюз на Go с маршрутизацией к микросервисам (Python/FastAPI + Go/Gin). Три микросервиса: user-service (8001) - CRUD пользователей, product-service (8002) - CRUD товаров, order-service (8003) - управление заказами. Gateway (8000) маршрутизирует /api/users, /api/products, /api/orders. Добавить /gateway/health."
+
+**Результат:** Создана структура: 4 сервиса (user/product/order + gateway). Gateway с proxyHandler и health check. Тесты: Python 14 passed, Go 5 passed. Нет тестов для gateway. Нет единой БД - каждый сервис хранит данные в памяти.
