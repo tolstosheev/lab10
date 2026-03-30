@@ -131,7 +131,10 @@ func TestSortHandler(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			url := "/sort?size=" + tt.size + "&algorithm=" + tt.algorithm
-			req, _ := http.NewRequest("GET", url, nil)
+			req, err := http.NewRequest("GET", url, nil)
+			if err != nil {
+				t.Fatalf("failed to create request: %v", err)
+			}
 			w := httptest.NewRecorder()
 			router.ServeHTTP(w, req)
 
@@ -146,7 +149,10 @@ func TestSortHandlerLargeInput(t *testing.T) {
 	router := setupRouter()
 	arrSize := 10000
 
-	req, _ := http.NewRequest("GET", "/sort?size="+strconv.Itoa(arrSize)+"&algorithm=quicksort", nil)
+	req, err := http.NewRequest("GET", "/sort?size="+strconv.Itoa(arrSize)+"&algorithm=quicksort", nil)
+	if err != nil {
+		t.Fatalf("failed to create request: %v", err)
+	}
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
 

@@ -6,6 +6,7 @@ import os
 import sys
 import gc
 import psutil
+import platform
 from pathlib import Path
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -28,6 +29,8 @@ FASTAPI_PORT = 8000
 
 GOPATH = Path(__file__).parent / "gin_server"
 PYPATH = Path(__file__).parent / "fastapi_server"
+
+GO_BIN_EXT = ".exe" if platform.system() == "Windows" else ""
 
 
 def is_port_open(port, host="localhost"):
@@ -67,7 +70,7 @@ def kill_port(port):
 
 def start_gin_server():
     kill_port(GIN_PORT)
-    bin_path = GOPATH / "server.exe"
+    bin_path = GOPATH / f"server{GO_BIN_EXT}"
     subprocess.run(
         ["go", "build", "-o", str(bin_path), "."],
         cwd=GOPATH,
