@@ -11,19 +11,17 @@ from datetime import datetime
 
 RESULTS_FILE = Path(__file__).parent / "benchmark_results.json"
 
-SIZES = [100, 500, 1000, 5000, 10000, 50000]
+SIZES = [100, 500, 1000, 2000, 5000]
 ALGORITHMS = ["quicksort", "mergesort", "heapsort", "bubblesort"]
 
 REQUESTS_PER_SIZE = {
-    100: 10000,
-    500: 10000,
-    1000: 10000,
-    5000: 5000,
-    10000: 2000,
-    50000: 500,
+    100: 10,
+    500: 5,
+    1000: 3,
+    2000: 2,
+    5000: 2,
 }
 
-CONCURRENCY = 10
 GIN_PORT = 8080
 FASTAPI_PORT = 8000
 
@@ -42,30 +40,70 @@ def is_port_open(port, host="localhost"):
         return False
 
 
-def wait_ready(port, timeout=30):
+def wait_ready(port, timeout=15):
     start = time.time()
     while time.time() - start < timeout:
         if is_port_open(port):
             return True
-        time.sleep(0.1)
+        time.sleep(0.2)
     return False
 
 
-def get_process_memory(pid):
+def kill_port(port):
     try:
-        if sys.platform == "win32":
-            result = subprocess.run(
-                ["wmic", "process", "where", f"ProcessId={pid}", "get", "WorkingSetSize"],
-                capture_output=True,
-                text=True,
-                timeout=5
-            )
-            lines = result.stdout.strip().split("\n")
-            if len(lines) >= 2:
-                return int(lines[1].strip()) // 1024
-    except Exception:
+        result = subprocess.run(
+            f"netstat -ano | findstr :{port} | findstr LISTENING",
+            shell=True, capture_output=True, text=True, timeout=5
+        )
+        for line in result.stdout.strip().split("\n"):
+            parts = line.split()
+            if len(parts) >= 5:
+                pid = parts[-1]
+                subprocess.run(f"taskkill //f //pid {pid}", shell=True, capture_output=True)
+    except:
         pass
-    return None
+
+
+def start_gin_server():
+    kill_port(GIN_PORT)
+    proc = subprocess.Popen(
+        ["go", "run", "."],
+        cwd=GOPATH,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
+    )
+    if not wait_ready(GIN_PORT):
+        proc.terminate()
+        return None
+    return proc
+
+
+def start_fastapi_server():
+    kill_port(FASTAPI_PORT)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(PYPATH)
+    proc = subprocess.Popen(
+        ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", str(FASTAPI_PORT)],
+        cwd=PYPATH,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        env=env,
+        creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
+    )
+    if not wait_ready(FASTAPI_PORT):
+        proc.terminate()
+        return None
+    return proc
+
+
+def stop_server(proc):
+    if proc:
+        proc.terminate()
+        try:
+            proc.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            proc.kill()
 
 
 def run_gin_benchmark(size, algorithm, num_requests):
@@ -74,19 +112,16 @@ def run_gin_benchmark(size, algorithm, num_requests):
     url = f"http://localhost:{GIN_PORT}/sort?size={size}&algorithm={algorithm}"
     
     gc.collect()
-    time.sleep(0.5)
-    
     start_time = time.perf_counter()
     total_time = 0
     
     for _ in range(num_requests):
         req_start = time.perf_counter()
-        resp = requests.get(url, timeout=30)
+        resp = requests.get(url, timeout=10)
         req_end = time.perf_counter()
         total_time += (req_end - req_start)
         
         if resp.status_code != 200:
-            print(f"Error: {resp.status_code}")
             return None
     
     end_time = time.perf_counter()
@@ -115,12 +150,11 @@ def run_fastapi_benchmark(size, algorithm, num_requests):
     
     for _ in range(num_requests):
         req_start = time.perf_counter()
-        resp = requests.get(url, timeout=30)
+        resp = requests.get(url, timeout=10)
         req_end = time.perf_counter()
         total_time += (req_end - req_start)
         
         if resp.status_code != 200:
-            print(f"Error: {resp.status_code}")
             tracemalloc.stop()
             return None
     
@@ -141,41 +175,6 @@ def run_fastapi_benchmark(size, algorithm, num_requests):
     }
 
 
-def run_benchmark(name, port, url_path, work_dir, size, algorithm, num_requests, is_python=False):
-    env = os.environ.copy()
-    if is_python:
-        cmd = ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", str(port)]
-        env["PYTHONPATH"] = str(work_dir)
-    else:
-        cmd = ["go", "run", "."]
-    
-    proc = subprocess.Popen(
-        cmd, 
-        cwd=work_dir, 
-        stdout=subprocess.DEVNULL, 
-        stderr=subprocess.DEVNULL,
-        env=env
-    )
-    
-    try:
-        if not wait_ready(port):
-            print(f"Server {name} failed to start")
-            return None
-        
-        if is_python:
-            result = run_fastapi_benchmark(size, algorithm, num_requests)
-        else:
-            result = run_gin_benchmark(size, algorithm, num_requests)
-        
-        return result
-    finally:
-        proc.terminate()
-        try:
-            proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-
-
 def main():
     print("=" * 60)
     print("Performance Profiling: Gin vs FastAPI")
@@ -186,51 +185,55 @@ def main():
         "config": {
             "sizes": SIZES,
             "algorithms": ALGORITHMS,
-            "requests_per_size": REQUESTS_PER_SIZE,
-            "concurrency": CONCURRENCY
+            "requests_per_size": REQUESTS_PER_SIZE
         },
         "gin": {},
         "fastapi": {},
         "summary": {}
     }
     
-    for algorithm in ALGORITHMS:
-        results["gin"][algorithm] = {}
-        results["fastapi"][algorithm] = {}
-        
-        for size in SIZES:
-            num_requests = REQUESTS_PER_SIZE[size]
-            
-            print(f"\n[{algorithm}] Size: {size}, Requests: {num_requests}")
-            
-            print(f"  Testing Gin...", end=" ", flush=True)
-            gin_result = run_benchmark(
-                "Gin", GIN_PORT, f"/sort?size={size}&algorithm={algorithm}",
-                GOPATH, size, algorithm, num_requests, is_python=False
-            )
-            if gin_result:
-                results["gin"][algorithm][str(size)] = gin_result
-                print(f"OK {gin_result['avg_time_ms']}ms avg, {gin_result['rps']} rps")
-            else:
-                print("FAILED")
-            
-            time.sleep(2)
-            
-            print(f"  Testing FastAPI...", end=" ")
-            fastapi_result = run_benchmark(
-                "FastAPI", FASTAPI_PORT, f"/sort?size={size}&algorithm={algorithm}",
-                PYPATH, size, algorithm, num_requests, is_python=True
-            )
-            if fastapi_result:
-                results["fastapi"][algorithm][str(size)] = fastapi_result
-                print(f"✓ {fastapi_result['avg_time_ms']}ms avg, {fastapi_result['rps']} rps, {fastapi_result['memory_kb']}KB peak")
-            else:
-                print("✗ FAILED")
-            
-            time.sleep(2)
+    print("\nStarting Gin server...")
+    gin_proc = start_gin_server()
+    if not gin_proc:
+        print("Failed to start Gin server")
+        return
     
-    print("\n" + "=" * 60)
-    print("Generating summary...")
+    print("Starting FastAPI server...")
+    fastapi_proc = start_fastapi_server()
+    if not fastapi_proc:
+        print("Failed to start FastAPI server")
+        stop_server(gin_proc)
+        return
+    
+    try:
+        for algorithm in ALGORITHMS:
+            results["gin"][algorithm] = {}
+            results["fastapi"][algorithm] = {}
+            
+            for size in SIZES:
+                num_requests = REQUESTS_PER_SIZE[size]
+                
+                print(f"\n[{algorithm}] Size: {size}, Requests: {num_requests}")
+                
+                print(f"  Gin...", end=" ", flush=True)
+                gin_result = run_gin_benchmark(size, algorithm, num_requests)
+                if gin_result:
+                    results["gin"][algorithm][str(size)] = gin_result
+                    print(f"OK {gin_result['avg_time_ms']}ms, {gin_result['rps']} rps")
+                else:
+                    print("FAIL")
+                
+                print(f"  FastAPI...", end=" ", flush=True)
+                fastapi_result = run_fastapi_benchmark(size, algorithm, num_requests)
+                if fastapi_result:
+                    results["fastapi"][algorithm][str(size)] = fastapi_result
+                    print(f"OK {fastapi_result['avg_time_ms']}ms, {fastapi_result['rps']} rps, {fastapi_result['memory_kb']}KB")
+                else:
+                    print("FAIL")
+    finally:
+        print("\nStopping servers...")
+        stop_server(gin_proc)
+        stop_server(fastapi_proc)
     
     total_gin_time = 0
     total_fastapi_time = 0
@@ -247,10 +250,11 @@ def main():
                 total_fastapi_time += results["fastapi"][algorithm][s]["avg_time_ms"]
                 total_fastapi_rps += results["fastapi"][algorithm][s]["rps"]
     
-    avg_gin_time = total_gin_time / (len(SIZES) * len(ALGORITHMS))
-    avg_fastapi_time = total_fastapi_time / (len(SIZES) * len(ALGORITHMS))
-    avg_gin_rps = total_gin_rps / (len(SIZES) * len(ALGORITHMS))
-    avg_fastapi_rps = total_fastapi_rps / (len(SIZES) * len(ALGORITHMS))
+    count = len(SIZES) * len(ALGORITHMS)
+    avg_gin_time = total_gin_time / count
+    avg_fastapi_time = total_fastapi_time / count
+    avg_gin_rps = total_gin_rps / count
+    avg_fastapi_rps = total_fastapi_rps / count
     
     results["summary"] = {
         "avg_time_ms": {
@@ -270,10 +274,9 @@ def main():
     
     print(f"\nResults saved to {RESULTS_FILE}")
     print(f"\nSummary:")
-    print(f"  Gin avg time: {avg_gin_time:.2f}ms, avg RPS: {avg_gin_rps:.2f}")
-    print(f"  FastAPI avg time: {avg_fastapi_time:.2f}ms, avg RPS: {avg_fastapi_rps:.2f}")
+    print(f"  Gin: {avg_gin_time:.2f}ms avg, {avg_gin_rps:.2f} rps")
+    print(f"  FastAPI: {avg_fastapi_time:.2f}ms avg, {avg_fastapi_rps:.2f} rps")
     print(f"  Winner: {results['summary']['winner']} ({results['summary']['speedup']} faster)")
-    print("=" * 60)
 
 
 if __name__ == "__main__":

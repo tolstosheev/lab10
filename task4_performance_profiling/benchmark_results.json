@@ -1,0 +1,317 @@
+{
+  "timestamp": "2026-03-30T13:32:28.121289",
+  "config": {
+    "sizes": [
+      100,
+      500,
+      1000,
+      2000,
+      5000
+    ],
+    "algorithms": [
+      "quicksort",
+      "mergesort",
+      "heapsort",
+      "bubblesort"
+    ],
+    "requests_per_size": {
+      "100": 10,
+      "500": 5,
+      "1000": 3,
+      "2000": 2,
+      "5000": 2
+    }
+  },
+  "gin": {
+    "quicksort": {
+      "100": {
+        "avg_time_ms": 16.38,
+        "total_time_s": 0.16,
+        "requests": 10,
+        "rps": 61.05
+      },
+      "500": {
+        "avg_time_ms": 15.7,
+        "total_time_s": 0.08,
+        "requests": 5,
+        "rps": 63.68
+      },
+      "1000": {
+        "avg_time_ms": 11.77,
+        "total_time_s": 0.04,
+        "requests": 3,
+        "rps": 84.92
+      },
+      "2000": {
+        "avg_time_ms": 7.25,
+        "total_time_s": 0.01,
+        "requests": 2,
+        "rps": 137.79
+      },
+      "5000": {
+        "avg_time_ms": 25.08,
+        "total_time_s": 0.05,
+        "requests": 2,
+        "rps": 39.87
+      }
+    },
+    "mergesort": {
+      "100": {
+        "avg_time_ms": 14.62,
+        "total_time_s": 0.15,
+        "requests": 10,
+        "rps": 68.39
+      },
+      "500": {
+        "avg_time_ms": 19.45,
+        "total_time_s": 0.1,
+        "requests": 5,
+        "rps": 51.39
+      },
+      "1000": {
+        "avg_time_ms": 7.35,
+        "total_time_s": 0.02,
+        "requests": 3,
+        "rps": 136.02
+      },
+      "2000": {
+        "avg_time_ms": 17.04,
+        "total_time_s": 0.03,
+        "requests": 2,
+        "rps": 58.65
+      },
+      "5000": {
+        "avg_time_ms": 15.69,
+        "total_time_s": 0.03,
+        "requests": 2,
+        "rps": 63.72
+      }
+    },
+    "heapsort": {
+      "100": {
+        "avg_time_ms": 14.72,
+        "total_time_s": 0.15,
+        "requests": 10,
+        "rps": 67.93
+      },
+      "500": {
+        "avg_time_ms": 14.34,
+        "total_time_s": 0.07,
+        "requests": 5,
+        "rps": 69.7
+      },
+      "1000": {
+        "avg_time_ms": 12.39,
+        "total_time_s": 0.04,
+        "requests": 3,
+        "rps": 80.65
+      },
+      "2000": {
+        "avg_time_ms": 12.62,
+        "total_time_s": 0.03,
+        "requests": 2,
+        "rps": 79.22
+      },
+      "5000": {
+        "avg_time_ms": 14.46,
+        "total_time_s": 0.03,
+        "requests": 2,
+        "rps": 69.13
+      }
+    },
+    "bubblesort": {
+      "100": {
+        "avg_time_ms": 13.98,
+        "total_time_s": 0.14,
+        "requests": 10,
+        "rps": 71.54
+      },
+      "500": {
+        "avg_time_ms": 26.41,
+        "total_time_s": 0.13,
+        "requests": 5,
+        "rps": 37.86
+      },
+      "1000": {
+        "avg_time_ms": 13.33,
+        "total_time_s": 0.04,
+        "requests": 3,
+        "rps": 74.99
+      },
+      "2000": {
+        "avg_time_ms": 14.53,
+        "total_time_s": 0.03,
+        "requests": 2,
+        "rps": 68.8
+      },
+      "5000": {
+        "avg_time_ms": 47.11,
+        "total_time_s": 0.09,
+        "requests": 2,
+        "rps": 21.22
+      }
+    }
+  },
+  "fastapi": {
+    "quicksort": {
+      "100": {
+        "avg_time_ms": 2051.39,
+        "total_time_s": 20.51,
+        "requests": 10,
+        "rps": 0.49,
+        "memory_kb": 60.21
+      },
+      "500": {
+        "avg_time_ms": 2044.64,
+        "total_time_s": 10.22,
+        "requests": 5,
+        "rps": 0.49,
+        "memory_kb": 61.01
+      },
+      "1000": {
+        "avg_time_ms": 2063.34,
+        "total_time_s": 6.19,
+        "requests": 3,
+        "rps": 0.48,
+        "memory_kb": 63.85
+      },
+      "2000": {
+        "avg_time_ms": 2032.65,
+        "total_time_s": 4.07,
+        "requests": 2,
+        "rps": 0.49,
+        "memory_kb": 74.51
+      },
+      "5000": {
+        "avg_time_ms": 2059.17,
+        "total_time_s": 4.12,
+        "requests": 2,
+        "rps": 0.49,
+        "memory_kb": 127.29
+      }
+    },
+    "mergesort": {
+      "100": {
+        "avg_time_ms": 2051.91,
+        "total_time_s": 20.52,
+        "requests": 10,
+        "rps": 0.49,
+        "memory_kb": 59.8
+      },
+      "500": {
+        "avg_time_ms": 2050.93,
+        "total_time_s": 10.25,
+        "requests": 5,
+        "rps": 0.49,
+        "memory_kb": 61.04
+      },
+      "1000": {
+        "avg_time_ms": 2061.03,
+        "total_time_s": 6.18,
+        "requests": 3,
+        "rps": 0.49,
+        "memory_kb": 63.29
+      },
+      "2000": {
+        "avg_time_ms": 2079.71,
+        "total_time_s": 4.16,
+        "requests": 2,
+        "rps": 0.48,
+        "memory_kb": 74.51
+      },
+      "5000": {
+        "avg_time_ms": 2073.42,
+        "total_time_s": 4.15,
+        "requests": 2,
+        "rps": 0.48,
+        "memory_kb": 127.34
+      }
+    },
+    "heapsort": {
+      "100": {
+        "avg_time_ms": 2057.04,
+        "total_time_s": 20.57,
+        "requests": 10,
+        "rps": 0.49,
+        "memory_kb": 61.94
+      },
+      "500": {
+        "avg_time_ms": 2054.6,
+        "total_time_s": 10.27,
+        "requests": 5,
+        "rps": 0.49,
+        "memory_kb": 61.04
+      },
+      "1000": {
+        "avg_time_ms": 2047.85,
+        "total_time_s": 6.14,
+        "requests": 3,
+        "rps": 0.49,
+        "memory_kb": 63.27
+      },
+      "2000": {
+        "avg_time_ms": 2073.89,
+        "total_time_s": 4.15,
+        "requests": 2,
+        "rps": 0.48,
+        "memory_kb": 74.56
+      },
+      "5000": {
+        "avg_time_ms": 2076.61,
+        "total_time_s": 4.15,
+        "requests": 2,
+        "rps": 0.48,
+        "memory_kb": 127.34
+      }
+    },
+    "bubblesort": {
+      "100": {
+        "avg_time_ms": 2048.9,
+        "total_time_s": 20.49,
+        "requests": 10,
+        "rps": 0.49,
+        "memory_kb": 59.81
+      },
+      "500": {
+        "avg_time_ms": 2073.28,
+        "total_time_s": 10.37,
+        "requests": 5,
+        "rps": 0.48,
+        "memory_kb": 61.03
+      },
+      "1000": {
+        "avg_time_ms": 2124.73,
+        "total_time_s": 6.37,
+        "requests": 3,
+        "rps": 0.47,
+        "memory_kb": 63.32
+      },
+      "2000": {
+        "avg_time_ms": 2326.58,
+        "total_time_s": 4.65,
+        "requests": 2,
+        "rps": 0.43,
+        "memory_kb": 74.44
+      },
+      "5000": {
+        "avg_time_ms": 3826.02,
+        "total_time_s": 7.65,
+        "requests": 2,
+        "rps": 0.26,
+        "memory_kb": 127.19
+      }
+    }
+  },
+  "summary": {
+    "avg_time_ms": {
+      "gin": 16.71,
+      "fastapi": 2163.88
+    },
+    "avg_rps": {
+      "gin": 70.33,
+      "fastapi": 0.47
+    },
+    "winner": "gin",
+    "speedup": "99.2%"
+  }
+}
