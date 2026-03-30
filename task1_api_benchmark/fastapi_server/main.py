@@ -1,6 +1,10 @@
 from fastapi import FastAPI, Query
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+
+executor = ThreadPoolExecutor(max_workers=4)
 
 
 def count_primes(limit: int) -> int:
@@ -25,7 +29,9 @@ app = FastAPI(lifespan=lifespan)
 
 @app.get("/primes")
 async def primes(limit: int = Query(..., gt=0)):
-    return JSONResponse({"count": count_primes(limit)})
+    loop = asyncio.get_running_loop()
+    count = await loop.run_in_executor(executor, count_primes, limit)
+    return JSONResponse({"count": count})
 
 
 if __name__ == "__main__":

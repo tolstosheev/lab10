@@ -1,18 +1,18 @@
 {
   "fastapi": {
-    "rps": 37.2,
-    "time_per_req": 268.84,
+    "rps": 69.94,
+    "time_per_req": 142.98,
     "complete": 1000,
-    "failed": 6
+    "failed": 0
   },
   "gin": {
-    "rps": 150.79,
-    "time_per_req": 66.316,
+    "rps": 402.36,
+    "time_per_req": 24.854,
     "complete": 1000,
     "failed": 0
   },
   "winner": "gin",
-  "speedup": "75.3%",
+  "speedup": "82.6%",
   "benchmark_config": {
     "requests": 1000,
     "concurrency": 10,

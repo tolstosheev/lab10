@@ -6,6 +6,7 @@ import sys
 import os
 import shutil
 import json
+import platform
 from pathlib import Path
 
 BENCHMARK_LIMIT = 100000
@@ -15,6 +16,8 @@ RESULTS_FILE = Path(__file__).parent / "benchmark_results.json"
 
 GOPATH = Path(__file__).parent / "gin_server"
 PYPATH = Path(__file__).parent / "fastapi_server"
+
+GO_BIN_EXT = ".exe" if platform.system() == "Windows" else ""
 
 
 def is_port_open(port, host="localhost"):
@@ -34,6 +37,21 @@ def wait_ready(port, timeout=30):
             return True
         time.sleep(0.1)
     return False
+
+
+def kill_port(port):
+    try:
+        result = subprocess.run(
+            f"netstat -ano | findstr :{port} | findstr LISTENING",
+            shell=True, capture_output=True, text=True, timeout=5
+        )
+        for line in result.stdout.strip().split("\n"):
+            parts = line.split()
+            if len(parts) >= 5:
+                pid = parts[-1]
+                subprocess.run(f"taskkill //f //pid {pid}", shell=True, capture_output=True)
+    except:
+        pass
 
 
 def find_ab():
@@ -85,6 +103,8 @@ def parse_ab_output(output):
 
 
 def run_benchmark(name, port, url_path, work_dir):
+    kill_port(port)
+    
     env = os.environ.copy()
     if "go" in name.lower():
         cmd = ["go", "run", "."]
