@@ -6,8 +6,6 @@
 __pycache__/
 .venv/
 venv/
-target/
-Cargo.lock
 *.egg-info/
 dist/
 build/
