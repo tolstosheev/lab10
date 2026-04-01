@@ -64,7 +64,7 @@ def kill_port(port):
             if len(parts) >= 5:
                 pid = parts[-1]
                 subprocess.run(f"taskkill //f //pid {pid}", shell=True, capture_output=True)
-    except:
+    except (subprocess.TimeoutExpired, subprocess.SubprocessError, OSError, ValueError):
         pass
 
 
@@ -99,9 +99,9 @@ def get_memory_by_port(port):
                     try:
                         proc = psutil.Process(conn.pid)
                         return proc.memory_info().rss // 1024
-                    except:
+                    except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess, OSError):
                         pass
-    except:
+    except (psutil.AccessDenied, OSError):
         pass
     return None
 

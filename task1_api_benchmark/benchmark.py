@@ -50,7 +50,7 @@ def kill_port(port):
             if len(parts) >= 5:
                 pid = parts[-1]
                 subprocess.run(f"taskkill //f //pid {pid}", shell=True, capture_output=True)
-    except:
+    except (subprocess.TimeoutExpired, subprocess.SubprocessError, OSError, ValueError):
         pass
 
 

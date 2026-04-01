@@ -19,6 +19,7 @@
 ### Дополнительные исправления
 - Добавлен ThreadPoolExecutor в FastAPI (main.py): тяжёлый синхронный код `count_primes` теперь выполняется через `run_in_executor`. Это делает сравнение честным - оба языка используют пул потоков для блокирующих операций. Ранее Python выполнял синхронный код прямо в Event Loop, что искажало результаты бенчмарка.
 - Добавлен `kill_port` в benchmark.py: корректное завершение процессов перед запуском серверов.
+- Исправлен bare except в benchmark.py: заменено `except:` на `except (subprocess.TimeoutExpired, subprocess.SubprocessError, OSError, ValueError):`
 
 ---
 
@@ -88,6 +89,7 @@
 - Исправлен хардкод `.exe` в benchmark.py: заменено на кроссплатформенное решение с `platform.system()`
 - Исправлено игнорирование ошибок в Go тестах (main_test.go:134,149): добавлена проверка `err` через `t.Fatalf`
 - Удалены .exe файлы (server.exe, gin_test.exe) из рабочей директории
+- Исправлен bare except в benchmark.py (3 места): заменено `except:` на `except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess, OSError):` и `except (subprocess.TimeoutExpired, subprocess.SubprocessError, OSError, ValueError):`
 
 ---
 

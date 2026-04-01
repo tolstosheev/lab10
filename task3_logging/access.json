@@ -1,35 +1,134 @@
 [
   {
     "method": "GET",
-    "path": "/fib?n=5",
-    "timestamp": "2026-03-30 18:25:21",
-    "status": 200,
-    "latency": "587µs",
-    "ip": "::1",
-    "user_agent": "Go-http-client/1.1",
-    "request_id": "-",
-    "response": "{\"result\":5}"
-  },
-  {
-    "method": "GET",
     "path": "/fib?n=10",
-    "timestamp": "2026-03-30 18:25:21",
+    "timestamp": "2026-04-01 16:02:19",
     "status": 200,
-    "latency": "0s",
-    "ip": "::1",
-    "user_agent": "Go-http-client/1.1",
+    "latency": "551.7µs",
+    "ip": "",
+    "user_agent": "",
     "request_id": "-",
     "response": "{\"result\":55}"
   },
   {
     "method": "GET",
-    "path": "/fib?n=20",
-    "timestamp": "2026-03-30 18:25:21",
+    "path": "/fib?n=0",
+    "timestamp": "2026-04-01 16:02:19",
     "status": 200,
     "latency": "0s",
-    "ip": "::1",
-    "user_agent": "Go-http-client/1.1",
+    "ip": "",
+    "user_agent": "",
     "request_id": "-",
-    "response": "{\"result\":6765}"
+    "response": "{\"result\":0}"
+  },
+  {
+    "method": "GET",
+    "path": "/fib?n=1",
+    "timestamp": "2026-04-01 16:02:19",
+    "status": 200,
+    "latency": "0s",
+    "ip": "",
+    "user_agent": "",
+    "request_id": "-",
+    "response": "{\"result\":1}"
+  },
+  {
+    "method": "GET",
+    "path": "/fib?n=50",
+    "timestamp": "2026-04-01 16:02:19",
+    "status": 200,
+    "latency": "0s",
+    "ip": "",
+    "user_agent": "",
+    "request_id": "-",
+    "response": "{\"result\":12586269025}"
+  },
+  {
+    "method": "GET",
+    "path": "/fib?n=92",
+    "timestamp": "2026-04-01 16:02:19",
+    "status": 200,
+    "latency": "0s",
+    "ip": "",
+    "user_agent": "",
+    "request_id": "-",
+    "response": "{\"result\":7540113804746346429}"
+  },
+  {
+    "method": "GET",
+    "path": "/fib?n=abc",
+    "timestamp": "2026-04-01 16:02:19",
+    "status": 400,
+    "latency": "501µs",
+    "ip": "",
+    "user_agent": "",
+    "request_id": "-",
+    "response": "{\"error\":\"invalid n parameter (0-92)\"}"
+  },
+  {
+    "method": "GET",
+    "path": "/fib?n=-1",
+    "timestamp": "2026-04-01 16:02:19",
+    "status": 400,
+    "latency": "0s",
+    "ip": "",
+    "user_agent": "",
+    "request_id": "-",
+    "response": "{\"error\":\"invalid n parameter (0-92)\"}"
+  },
+  {
+    "method": "GET",
+    "path": "/fib?n=93",
+    "timestamp": "2026-04-01 16:02:19",
+    "status": 400,
+    "latency": "310µs",
+    "ip": "",
+    "user_agent": "",
+    "request_id": "-",
+    "response": "{\"error\":\"invalid n parameter (0-92)\"}"
+  },
+  {
+    "method": "GET",
+    "path": "/fib?n=100",
+    "timestamp": "2026-04-01 16:02:19",
+    "status": 400,
+    "latency": "0s",
+    "ip": "",
+    "user_agent": "",
+    "request_id": "-",
+    "response": "{\"error\":\"invalid n parameter (0-92)\"}"
+  },
+  {
+    "method": "GET",
+    "path": "/fib?n=",
+    "timestamp": "2026-04-01 16:02:19",
+    "status": 400,
+    "latency": "0s",
+    "ip": "",
+    "user_agent": "",
+    "request_id": "-",
+    "response": "{\"error\":\"invalid n parameter (0-92)\"}"
+  },
+  {
+    "method": "GET",
+    "path": "/fib",
+    "timestamp": "2026-04-01 16:02:19",
+    "status": 400,
+    "latency": "0s",
+    "ip": "",
+    "user_agent": "",
+    "request_id": "-",
+    "response": "{\"error\":\"invalid n parameter (0-92)\"}"
+  },
+  {
+    "method": "GET",
+    "path": "/fib?n=10",
+    "timestamp": "2026-04-01 16:02:19",
+    "status": 200,
+    "latency": "0s",
+    "ip": "",
+    "user_agent": "",
+    "request_id": "test-123",
+    "response": "{\"result\":55}"
   }
 ]
